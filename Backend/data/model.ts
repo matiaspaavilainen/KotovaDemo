@@ -32,12 +32,14 @@ CREATE TABLE IF NOT EXISTS shifts (
     shift_id INTEGER PRIMARY KEY,
     cleaner_id INTEGER NOT NULL,
     date INTEGER NOT NULL,
-    start_time REAL NOT NULL,
-    end_time REAL NOT NULL,
+    start_time INTEGER NOT NULL,
+    end_time INTEGER NOT NULL,
     jobs BLOB NOT NULL,
     FOREIGN KEY(cleaner_id) REFERENCES cleaners(cleaner_id)
 );
 `;
+
+// shouldnt have done jobs as a blob, but have the shift_id in the jobs table instead
 
 export function initDatabase(clearExistingData = false): void {
 	if (clearExistingData) {

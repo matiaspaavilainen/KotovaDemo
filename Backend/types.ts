@@ -14,7 +14,7 @@ type Job = {
 	serviceType: string;
 	size: number; //int m^2
 	duration: number; //float
-	suitableStartTimes: number[][]; //unix
+	suitableStartTimes: number[]; //unix
 	clientId: number;
 };
 

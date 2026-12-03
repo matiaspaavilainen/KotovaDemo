@@ -1,10 +1,10 @@
 import express, { type Request, type Response } from "express";
-import { createJob, getJobById, getJobs } from "../data/queries.js";
+import { createJob, getJobById, getJobsAndClients } from "../data/queries.js";
 
 const jobsRouter = express.Router();
 
 jobsRouter.get("/", (_req: Request, res: Response) => {
-	const jobs = getJobs.all();
+	const jobs = getJobsAndClients.all();
 
 	return res.status(200).json(
 		jobs.map(
@@ -15,7 +15,8 @@ jobsRouter.get("/", (_req: Request, res: Response) => {
 				size,
 				duration,
 				suitable_start_times,
-				client_id,
+				client_name,
+				client_phonenumber,
 			}) => ({
 				jobId: job_id,
 				address: address,
@@ -23,7 +24,8 @@ jobsRouter.get("/", (_req: Request, res: Response) => {
 				size: size,
 				duration: duration,
 				suitableStartTimes: suitable_start_times,
-				clientId: client_id,
+				clientName: client_name,
+				clientPhoneNumber: client_phonenumber,
 			}),
 		),
 	);
@@ -83,7 +85,8 @@ jobsRouter.get("/:jobId", (req: Request<{ jobId: string }>, res: Response) => {
 		size: job.size,
 		duration: job.duration,
 		suitableStartTimes: job.suitable_start_times,
-		clientId: job.client_id,
+		clientName: job.client_name,
+		clientPhoneNumber: job.client_phonenumber,
 	});
 });
 

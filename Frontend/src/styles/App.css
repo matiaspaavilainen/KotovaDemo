@@ -1,0 +1,78 @@
+@import url("./Vuorot.css");
+@import url("./Siivoojat.css");
+
+@font-face {
+    font-family: "josefin";
+    src: url("../fonts/josefin-sans-latin-wght-normal.woff2");
+}
+
+:root {
+    --text-color: white;
+    font-family: "josefin";
+    font-weight: 300;
+    line-height: 1;
+    height: 100vh;
+}
+
+body,
+html,
+h1,
+h2,
+h3,
+a,
+p {
+    margin: 0;
+    padding: 0;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+#main-container {
+    height: 100vh;
+    background-color: #000C54;
+}
+
+
+#topBar {
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-around;
+    padding: 8px;
+    gap: 2em;
+    background-color: aliceblue;
+}
+
+
+.nav-button {
+    color: var(--text-color);
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 8px 2em;
+    background: #000C54;
+    font-size: larger;
+    position: relative;
+}
+
+.nav-button.active {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
+.nav-button.active::before {
+    content: '';
+    width: calc(100% + 2px);
+    height: 10px;
+    position: absolute;
+    top: 100%;
+    left: -1px;
+    background: #000C54;
+    z-index: 10;
+}
+
+.nav-button:hover {
+    text-decoration: underline;
+    cursor: pointer;
+}

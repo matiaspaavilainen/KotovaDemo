@@ -24,7 +24,8 @@ export const getCleanerByName = database.prepare(
 
 export const updateCleanerById = database.prepare(
 	`
-    UPDATE cleaners SET cleaner_name = ?, available = ? WHERE cleaner_id = ?
+    UPDATE cleaners SET available = ? WHERE cleaner_id = ?
+    RETURNING *
     `,
 );
 
@@ -50,11 +51,13 @@ export const getClientByName = database.prepare(
     `,
 );
 
-export const getJobs = database.prepare(`SELECT * FROM jobs`);
+export const getJobsAndClients = database.prepare(
+	`SELECT * FROM jobs LEFT JOIN clients ON jobs.client_id = clients.client_id`,
+);
 
 export const getJobById = database.prepare(
 	`
-    SELECT * FROM jobs WHERE job_id = ?
+    SELECT * FROM jobs LEFT JOIN clients ON jobs.client_id = clients.client_id WHERE job_id = ? 
     `,
 );
 
@@ -86,7 +89,9 @@ export const createShift = database.prepare(
     `,
 );
 
-export const getShifts = database.prepare(`SELECT * FROM shifts`);
+export const getShifts = database.prepare(
+	`SELECT * FROM shifts LEFT JOIN cleaners ON shifts.cleaner_id = cleaners.cleaner_id`,
+);
 
 export const getShiftByCleanerId = database.prepare(
 	`SELECT * FROM shifts WHERE cleaner_id = ?`,
@@ -96,12 +101,30 @@ export const getShiftAfterDateInclusive = database.prepare(
 	`SELECT * FROM shifts WHERE date <= ? ORDER BY date`,
 );
 
+// Original start_time - break - duration has to be after 8
+// AND
+// start_time - break - duration has to be within the possible start time for the job
+// OR
+// Original end_time + break + duration has to be before 17
+// AND
+// end_time + break has to be within the possible start time
 export const findShiftsWithEmptySpace = database.prepare(
-	`SELECT * FROM shifts WHERE (start_time - ?) >= 8 OR (end_time + ?) <= 17`,
+	`
+    SELECT * FROM shifts
+    LEFT JOIN cleaners ON shifts.cleaner_id = cleaners.cleaner_id
+    WHERE ((start_time - ?) >= ? AND ((start_time - ? >= ?) AND (start_time - ? <= ?)))
+    OR ((end_time + ?) <= ? AND ((end_time + ?) >= ? AND (end_time + ?) <= ?))
+    `,
 );
 
 export const updateShiftJobsByCleanerId = database.prepare(
 	`
-    UPDATE shifts SET jobs = ? WHERE cleaner_id = ?
+    UPDATE shifts SET jobs = ? WHERE shift_id = ?
+    `,
+);
+
+export const updateShiftStartAndEndTime = database.prepare(
+	`
+    UPDATE shifts SET start_time = ?, end_time = ? WHERE shift_id = ?
     `,
 );

@@ -1,0 +1,38 @@
+#shift-container {
+    border-radius: 1em;
+    margin: 1em;
+    padding: 1em;
+    display: flex;
+    flex-direction: row;
+    gap: 1em;
+}
+
+.shift-card {
+    background-color: white;
+    padding: 1em;
+    border-radius: 8px;
+    font-size: large;
+}
+
+.shift-card.false {
+    background-color: lightcoral;
+}
+
+.shift-card-jobs {
+    margin-top: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.job-card {
+    border: 1px solid #000C54;
+    padding: 4px;
+    border-radius: 4px;
+}
+
+.job-card-replacer {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}

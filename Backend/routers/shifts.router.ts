@@ -4,22 +4,39 @@ import {
 	findShiftsWithEmptySpace,
 	getShiftByCleanerId,
 	getShifts,
+	updateShiftJobsByCleanerId,
+	updateShiftStartAndEndTime,
 } from "../data/queries.js";
 
 const shiftsRouter = express.Router();
+
+function todayAt(hour: number, min: number): number {
+	const date = new Date();
+	date.setHours(hour, min, 0, 0);
+	return Math.floor(date.getTime());
+}
 
 shiftsRouter.get("/", (_req: Request, res: Response) => {
 	const shifts = getShifts.all();
 
 	return res.status(200).json(
 		shifts.map(
-			({ shift_id, cleaner_id, date, start_time, end_time, jobs }) => ({
+			({
+				shift_id,
+				date,
+				start_time,
+				end_time,
+				jobs,
+				cleaner_name,
+				available,
+			}) => ({
 				shiftId: shift_id,
-				cleanerId: cleaner_id,
 				date,
 				startTime: start_time,
 				endTime: end_time,
 				jobs,
+				cleanerName: cleaner_name,
+				available,
 			}),
 		),
 	);
@@ -47,33 +64,64 @@ shiftsRouter.post("/", (req: Request, res: Response) => {
 	});
 });
 
-// not pure REST I guess but makes more sense than shiftId
-shiftsRouter.get(
-	"/:cleanerId",
-	(req: Request<{ cleanerId: string }>, res: Response) => {
-		const shift = getShiftByCleanerId.get(parseInt(req.params.cleanerId));
+shiftsRouter.put(
+	"/:shiftId",
+	(req: Request<{ shiftId: string }>, res: Response) => {
+		const shiftId = parseInt(req.params.shiftId);
+		const { jobIds, startTime, endTime } = req.body;
 
-		if (!shift) {
-			return res.status(404).json({ error: "Shift not found" });
-		}
+		updateShiftJobsByCleanerId.get(JSON.stringify(jobIds), shiftId);
+		updateShiftStartAndEndTime.get(
+			parseInt(startTime),
+			parseInt(endTime),
+			shiftId,
+		);
 
-		return res.status(200).json({
-			shiftId: shift.shift_id,
-			cleanerId: shift.cleaner_id,
-			date: shift.date,
-			startTime: shift.start_time,
-			endTime: shift.end_time,
-			jobs: shift.jobs,
-		});
+		return res.sendStatus(201);
 	},
 );
 
 shiftsRouter.get(
-	"/findEmpty/:duration",
-	(req: Request<{ duration: string }>, res: Response) => {
+	"/findEmpty/:firstH.:firstM-:lastH.:lastM-:duration",
+	(
+		req: Request<{
+			firstH: string;
+			firstM: string;
+			lastH: string;
+			lastM: string;
+			duration: string;
+		}>,
+		res: Response,
+	) => {
+		const { firstH, firstM, lastH, lastM, duration } = req.params;
+
+		// duration of the job and 30 min break in ms
+		const breakTime = 30 * 60 * 1000;
+		const durationAndBreak = parseInt(duration) * 60 * 1000 + breakTime;
+
+		const earliestShiftStartTime = todayAt(8, 0);
+		const latestShiftEndTime = todayAt(17, 0);
+
+		const earlisestJobStartTime = todayAt(
+			parseInt(firstH),
+			parseInt(firstM),
+		);
+
+		const latestJobStartTime = todayAt(parseInt(lastH), parseInt(lastM));
+
 		const shifts = findShiftsWithEmptySpace.all(
-			parseFloat(req.params.duration) + 0.5,
-			parseFloat(req.params.duration) + 0.5,
+			durationAndBreak,
+			earliestShiftStartTime,
+			durationAndBreak,
+			earlisestJobStartTime,
+			durationAndBreak,
+			latestJobStartTime,
+			durationAndBreak,
+			latestShiftEndTime,
+			breakTime,
+			earlisestJobStartTime,
+			breakTime,
+			latestJobStartTime,
 		);
 
 		if (shifts.length < 1) {
@@ -81,23 +129,10 @@ shiftsRouter.get(
 		}
 
 		return res.status(200).json(
-			shifts.map(
-				({
-					shift_id,
-					cleaner_id,
-					date,
-					start_time,
-					end_time,
-					jobs,
-				}) => ({
-					shiftId: shift_id,
-					cleanerId: cleaner_id,
-					date,
-					startTime: start_time,
-					endTime: end_time,
-					jobs,
-				}),
-			),
+			shifts.map(({ shift_id, cleaner_name }) => ({
+				shiftId: shift_id,
+				cleanerName: cleaner_name,
+			})),
 		);
 	},
 );

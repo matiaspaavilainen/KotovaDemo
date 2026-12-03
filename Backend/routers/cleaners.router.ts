@@ -4,6 +4,8 @@ import {
 	getCleanerByName,
 	getCleaners,
 	createCleaner,
+	updateCleanerById,
+	updateShiftJobsByCleanerId,
 } from "../data/queries.js";
 
 const cleanersRouter = express.Router();
@@ -37,6 +39,18 @@ cleanersRouter.post("/", (req: Request, res: Response) => {
 		cleanerName: newCleaner!.cleaner_name,
 	});
 });
+
+cleanersRouter.put(
+	"/:cleanerId",
+	(req: Request<{ cleanerId: string }>, res: Response) => {
+		const cleanerId = parseInt(req.params.cleanerId);
+		const { available } = req.body;
+
+		updateCleanerById.get(available, cleanerId);
+
+		return res.sendStatus(201);
+	},
+);
 
 cleanersRouter.get(
 	"/:cleanerIdent",

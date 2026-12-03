@@ -1,0 +1,15 @@
+#cleaner-container {
+    display: flex;
+    gap: 1em;
+    padding: 8px;
+}
+
+.cleaner-card {
+    background-color: white;
+    border-radius: 8px;
+    padding: 1em;
+}
+
+.cleaner-card.false {
+    background-color: lightcoral;
+}
